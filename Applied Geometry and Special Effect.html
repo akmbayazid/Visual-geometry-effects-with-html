@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applied Geometry and Special Effects</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+            .panel h2 {
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+            button:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            color: #ff9966;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Applied Geometry and Special Effects</h1>
+            <p class="subtitle">Interactive visualization of B-spline curves, subdivision surfaces, and blending techniques</p>
+        </header>
+
+        <div class="content">
+            <div class="panel">
+                <h2>B-spline Curve</h2>
+                <div class="canvas-container">
+                    <canvas id="bsplineCanvas"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="degree">Degree: <span id="degreeValue">2</span></label>
+                        <input type="range" id="degree" min="1" max="4" value="2">
+                    </div>
+                    <div class="control-group">
+                        <label for="controlPoints">Control Points: <span id="pointsValue">6</span></label>
+                        <input type="range" id="controlPoints" min="3" max="10" value="6">
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="resetCurve">Reset Curve</button>
+                    <button id="animateCurve">Animate</button>
+                </div>
+                <div class="info">
+                    <p>A <span class="highlight">B-spline curve</span> of degree <span id="infoDegree">2</span> defined by <span id="infoPoints">6</span> control points. Drag the control points to modify the curve.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Subdivision Curve</h2>
+                <div class="canvas-container">
+                    <canvas id="subdivisionCanvas"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="subdivisionLevel">Subdivision Level: <span id="levelValue">3</span></label>
+                        <input type="range" id="subdivisionLevel" min="0" max="5" value="3">
+                    </div>
+                    <div class="control-group">
+                        <label for="subdivisionType">Algorithm:</label>
+                        <select id="subdivisionType">
+                            <option value="lane-riesenfeld">Lane-Riesenfeld</option>
+                            <option value="chaikin">Chaikin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="resetSubdivision">Reset</button>
+                    <button id="toggleClosed">Closed Curve</button>
+                </div>
+                <div class="info">
+                    <p><span class="highlight">Lane-Riesenfeld algorithm</span> applied to a closed curve. The algorithm performs repeated subdivision to create smooth curves.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Blending Spline</h2>
+                <div class="canvas-container">
+                    <canvas id="blendingCanvas"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="blendFactor">Blend Factor: <span id="blendValue">0.5</span></label>
+                        <input type="range" id="blendFactor" min="0" max="1" step="0.01" value="0.5">
+                    </div>
+                    <div class="control-group">
+                        <label for="blendType">Blend Type:</label>
+                        <select id="blendType">
+                            <option value="linear">Linear</option>
+                            <option value="exponential">Exponential</option>
+                            <option value="sinusoidal">Sinusoidal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="resetBlending">Reset</button>
+                    <button id="morphBlend">Morph</button>
+                </div>
+                <div class="info">
+                    <p><span class="highlight">Blending spline</span> created by combining two different curves using a blending function. Adjust the blend factor to see the transition.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Special Effects</h2>
+                <div class="canvas-container">
+                    <canvas id="effectsCanvas"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="effectType">Effect Type:</label>
+                        <select id="effectType">
+                            <option value="wave">Wave Distortion</option>
+                            <option value="spiral">Spiral</option>
+                            <option value="pulse">Pulse</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="effectIntensity">Intensity: <span id="intensityValue">0.5</span></label>
+                        <input type="range" id="effectIntensity" min="0" max="1" step="0.01" value="0.5">
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="resetEffects">Reset</button>
+                    <button id="applyEffect">Apply Effect</button>
+                </div>
+                <div class="info">
+                    <p>Applying <span class="highlight">affine transformations</span> and dynamic effects to curves for visual special effects. Try different effect types.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Interactive Visualization of Applied Geometry Concepts | B-splines, Subdivision, and Blending Techniques</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize canvas contexts
+        const bsplineCanvas = document.getElementById('bsplineCanvas');
+        const subdivisionCanvas = document.getElementById('subdivisionCanvas');
+        const blendingCanvas = document.getElementById('blendingCanvas');
+        const effectsCanvas = document.getElementById('effectsCanvas');
+
+        const bsplineCtx = bsplineCanvas.getContext('2d');
+        const subdivisionCtx = subdivisionCanvas.getContext('2d');
+        const blendingCtx = blendingCanvas.getContext('2d');
+        const effectsCtx = effectsCanvas.getContext('2d');
+
+        // Set canvas dimensions
+        function setCanvasDimensions() {
+            const containers = document.querySelectorAll('.canvas-container');
+            containers.forEach(container => {
+                const canvas = container.querySelector('canvas');
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            });
+        }
+
+        setCanvasDimensions();
+        window.addEventListener('resize', setCanvasDimensions);
+
+        // B-spline Curve Implementation
+        class BSplineCurve {
+            constructor(degree, points) {
+                this.degree = degree;
+                this.controlPoints = points || this.generateControlPoints(6);
+                this.knotVector = this.generateKnotVector();
+                this.dragging = false;
+                this.dragIndex = -1;
+                this.animationId = null;
+            }
+
+            generateControlPoints(count) {
+                const points = [];
+                const centerX = bsplineCanvas.width / 2;
+                const centerY = bsplineCanvas.height / 2;
+                const radius = Math.min(centerX, centerY) * 0.7;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = (i / count) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius * (0.7 + Math.random() * 0.3);
+                    const y = centerY + Math.sin(angle) * radius * (0.7 + Math.random() * 0.3);
+                    points.push({ x, y });
+                }
+
+                return points;
+            }
+
+            generateKnotVector() {
+                const n = this.controlPoints.length;
+                const m = n + this.degree + 1;
+                const knots = [];
+
+                // Clamped knot vector
+                for (let i = 0; i <= this.degree; i++) knots.push(0);
+                for (let i = 1; i < n - this.degree; i++) knots.push(i);
+                for (let i = 0; i <= this.degree; i++) knots.push(n - this.degree);
+
+                return knots;
+            }
+
+            basisFunction(i, degree, t) {
+                if (degree === 0) {
+                    return (this.knotVector[i] <= t && t < this.knotVector[i + 1]) ? 1 : 0;
+                }
+
+                const denom1 = this.knotVector[i + degree] - this.knotVector[i];
+                const denom2 = this.knotVector[i + degree + 1] - this.knotVector[i + 1];
+
+                let term1 = 0;
+                let term2 = 0;
+
+                if (denom1 !== 0) {
+                    term1 = ((t - this.knotVector[i]) / denom1) * this.basisFunction(i, degree - 1, t);
+                }
+
+                if (denom2 !== 0) {
+                    term2 = ((this.knotVector[i + degree + 1] - t) / denom2) * this.basisFunction(i + 1, degree - 1, t);
+                }
+
+                return term1 + term2;
+            }
+
+            evaluate(t) {
+                let x = 0;
+                let y = 0;
+
+                for (let i = 0; i < this.controlPoints.length; i++) {
+                    const basis = this.basisFunction(i, this.degree, t);
+                    x += this.controlPoints[i].x * basis;
+                    y += this.controlPoints[i].y * basis;
+                }
+
+                return { x, y };
+            }
+
+            draw(ctx) {
+                // Draw control points
+                ctx.fillStyle = 'rgba(100, 200, 255, 0.8)';
+                for (const point of this.controlPoints) {
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Draw control polygon
+                ctx.strokeStyle = 'rgba(100, 200, 255, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(this.controlPoints[0].x, this.controlPoints[0].y);
+                for (let i = 1; i < this.controlPoints.length; i++) {
+                    ctx.lineTo(this.controlPoints[i].x, this.controlPoints[i].y);
+                }
+                ctx.stroke();
+
+                // Draw curve
+                ctx.strokeStyle = '#ff9966';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+
+                const startT = this.knotVector[this.degree];
+                const endT = this.knotVector[this.knotVector.length - this.degree - 1];
+
+                let firstPoint = true;
+                for (let t = startT; t <= endT; t += 0.01) {
+                    const point = this.evaluate(t);
+                    if (firstPoint) {
+                        ctx.moveTo(point.x, point.y);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                }
+
+                ctx.stroke();
+            }
+
+            startDrag(x, y) {
+                for (let i = 0; i < this.controlPoints.length; i++) {
+                    const dx = this.controlPoints[i].x - x;
+                    const dy = this.controlPoints[i].y - y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 10) {
+                        this.dragging = true;
+                        this.dragIndex = i;
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            drag(x, y) {
+                if (this.dragging && this.dragIndex >= 0) {
+                    this.controlPoints[this.dragIndex].x = x;
+                    this.controlPoints[this.dragIndex].y = y;
+                    return true;
+                }
+                return false;
+            }
+
+            endDrag() {
+                this.dragging = false;
+                this.dragIndex = -1;
+            }
+
+            animate() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                    return;
+                }
+
+                const animateFrame = () => {
+                    for (let i = 0; i < this.controlPoints.length; i++) {
+                        this.controlPoints[i].x += (Math.random() - 0.5) * 2;
+                        this.controlPoints[i].y += (Math.random() - 0.5) * 2;
+                    }
+
+                    drawBSpline();
+                    this.animationId = requestAnimationFrame(animateFrame);
+                };
+
+                this.animationId = requestAnimationFrame(animateFrame);
+            }
+        }
+
+        // Subdivision Curve Implementation
+        class SubdivisionCurve {
+            constructor() {
+                this.controlPoints = this.generateControlPoints(8);
+                this.subdivisionLevel = 3;
+                this.closed = true;
+                this.subdivisionPoints = [];
+                this.subdivide();
+            }
+
+            generateControlPoints(count) {
+                const points = [];
+                const centerX = subdivisionCanvas.width / 2;
+                const centerY = subdivisionCanvas.height / 2;
+                const radius = Math.min(centerX, centerY) * 0.6;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = (i / count) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius * (0.8 + Math.random() * 0.2);
+                    const y = centerY + Math.sin(angle) * radius * (0.8 + Math.random() * 0.2);
+                    points.push({ x, y });
+                }
+
+                return points;
+            }
+
+            laneRiesenfeldSubdivision(points, level) {
+                if (level <= 0) return points;
+
+                // Doubling step
+                let newPoints = [];
+                for (let i = 0; i < points.length; i++) {
+                    const nextIdx = (i + 1) % points.length;
+                    newPoints.push(points[i]);
+                    newPoints.push({
+                        x: (points[i].x + points[nextIdx].x) / 2,
+                        y: (points[i].y + points[nextIdx].y) / 2
+                    });
+                }
+
+                // Averaging step
+                for (let i = 0; i < level; i++) {
+                    const tempPoints = [];
+                    for (let j = 0; j < newPoints.length; j++) {
+                        const prevIdx = (j - 1 + newPoints.length) % newPoints.length;
+                        const nextIdx = (j + 1) % newPoints.length;
+
+                        tempPoints.push({
+                            x: (newPoints[prevIdx].x + 2 * newPoints[j].x + newPoints[nextIdx].x) / 4,
+                            y: (newPoints[prevIdx].y + 2 * newPoints[j].y + newPoints[nextIdx].y) / 4
+                        });
+                    }
+                    newPoints = tempPoints;
+                }
+
+                return newPoints;
+            }
+
+            subdivide() {
+                this.subdivisionPoints = this.laneRiesenfeldSubdivision(this.controlPoints, this.subdivisionLevel);
+            }
+
+            draw(ctx) {
+                // Draw original control points
+                ctx.fillStyle = 'rgba(255, 150, 100, 0.8)';
+                for (const point of this.controlPoints) {
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Draw original control polygon
+                ctx.strokeStyle = 'rgba(255, 150, 100, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(this.controlPoints[0].x, this.controlPoints[0].y);
+                for (let i = 1; i < this.controlPoints.length; i++) {
+                    ctx.lineTo(this.controlPoints[i].x, this.controlPoints[i].y);
+                }
+                if (this.closed) {
+                    ctx.lineTo(this.controlPoints[0].x, this.controlPoints[0].y);
+                }
+                ctx.stroke();
+
+                // Draw subdivided curve
+                ctx.strokeStyle = '#66ff99';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(this.subdivisionPoints[0].x, this.subdivisionPoints[0].y);
+                for (let i = 1; i < this.subdivisionPoints.length; i++) {
+                    ctx.lineTo(this.subdivisionPoints[i].x, this.subdivisionPoints[i].y);
+                }
+                if (this.closed) {
+                    ctx.lineTo(this.subdivisionPoints[0].x, this.subdivisionPoints[0].y);
+                }
+                ctx.stroke();
+            }
+        }
+
+        // Blending Spline Implementation
+        class BlendingSpline {
+            constructor() {
+                this.curve1 = this.generateCurve1();
+                this.curve2 = this.generateCurve2();
+                this.blendFactor = 0.5;
+                this.blendType = 'linear';
+            }
+
+            generateCurve1() {
+                const points = [];
+                const centerX = blendingCanvas.width / 2;
+                const centerY = blendingCanvas.height / 2;
+                const radius = Math.min(centerX, centerY) * 0.6;
+
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+                    points.push({ x, y });
+                }
+
+                return points;
+            }
+
+            generateCurve2() {
+                const points = [];
+                const centerX = blendingCanvas.width / 2;
+                const centerY = blendingCanvas.height / 2;
+                const radius = Math.min(centerX, centerY) * 0.4;
+
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius * (1 + 0.3 * Math.sin(angle * 3));
+                    const y = centerY + Math.sin(angle) * radius * (1 + 0.3 * Math.cos(angle * 2));
+                    points.push({ x, y });
+                }
+
+                return points;
+            }
+
+            blendPoints(p1, p2, factor, type) {
+                let t = factor;
+
+                if (type === 'exponential') {
+                    t = Math.pow(factor, 2);
+                } else if (type === 'sinusoidal') {
+                    t = 0.5 - 0.5 * Math.cos(factor * Math.PI);
+                }
+
+                return {
+                    x: p1.x * (1 - t) + p2.x * t,
+                    y: p1.y * (1 - t) + p2.y * t
+                };
+            }
+
+            draw(ctx) {
+                // Draw curve 1
+                ctx.strokeStyle = 'rgba(255, 100, 100, 0.7)';
+                ctx.lineWidth = 2;
+                this.drawCurve(ctx, this.curve1);
+
+                // Draw curve 2
+                ctx.strokeStyle = 'rgba(100, 100, 255, 0.7)';
+                ctx.lineWidth = 2;
+                this.drawCurve(ctx, this.curve2);
+
+                // Draw blended curve
+                const blendedPoints = [];
+                for (let i = 0; i < this.curve1.length; i++) {
+                    blendedPoints.push(this.blendPoints(
+                        this.curve1[i],
+                        this.curve2[i],
+                        this.blendFactor,
+                        this.blendType
+                    ));
+                }
+
+                ctx.strokeStyle = '#ff66cc';
+                ctx.lineWidth = 3;
+                this.drawCurve(ctx, blendedPoints);
+            }
+
+            drawCurve(ctx, points) {
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+        }
+
+        // Special Effects Implementation
+        class SpecialEffects {
+            constructor() {
+                this.curve = this.generateBaseCurve();
+                this.effectType = 'wave';
+                this.intensity = 0.5;
+                this.time = 0;
+                this.animationId = null;
+            }
+
+            generateBaseCurve() {
+                const points = [];
+                const centerX = effectsCanvas.width / 2;
+                const centerY = effectsCanvas.height / 2;
+                const radius = Math.min(centerX, centerY) * 0.6;
+
+                for (let i = 0; i < 50; i++) {
+                    const angle = (i / 50) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+                    points.push({ x, y, angle });
+                }
+
+                return points;
+            }
+
+            applyEffect() {
+                this.time += 0.05;
+
+                const effectedPoints = [];
+                const intensity = this.intensity * 50;
+
+                for (const point of this.curve) {
+                    let x = point.x;
+                    let y = point.y;
+
+                    switch (this.effectType) {
+                        case 'wave':
+                            x += Math.sin(point.angle * 6 + this.time) * intensity;
+                            y += Math.cos(point.angle * 4 + this.time) * intensity;
+                            break;
+                        case 'spiral':
+                            const spiralFactor = 1 + 0.3 * Math.sin(this.time) * this.intensity;
+                            x = effectsCanvas.width / 2 + (x - effectsCanvas.width / 2) * spiralFactor;
+                            y = effectsCanvas.height / 2 + (y - effectsCanvas.height / 2) * spiralFactor;
+                            x += Math.sin(point.angle * 10 + this.time) * intensity * 0.5;
+                            y += Math.cos(point.angle * 10 + this.time) * intensity * 0.5;
+                            break;
+                        case 'pulse':
+                            const pulse = Math.sin(this.time) * intensity;
+                            x = effectsCanvas.width / 2 + (x - effectsCanvas.width / 2) * (1 + pulse / 200);
+                            y = effectsCanvas.height / 2 + (y - effectsCanvas.height / 2) * (1 + pulse / 200);
+                            break;
+                    }
+
+                    effectedPoints.push({ x, y });
+                }
+
+                return effectedPoints;
+            }
+
+            draw(ctx) {
+                const points = this.applyEffect();
+
+                // Draw effect curve
+                ctx.strokeStyle = '#ffcc66';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+
+                // Draw effect particles
+                for (const point of points) {
+                    const hue = (this.time * 20) % 360;
+                    ctx.fillStyle = `hsl(${hue}, 80%, 60%)`;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 2 + 2 * Math.sin(this.time), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            animate() {
+                this.time += 0.05;
+                drawEffects();
+                this.animationId = requestAnimationFrame(() => this.animate());
+            }
+
+            stopAnimation() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+            }
+        }
+
+        // Initialize curves
+        let bSpline = new BSplineCurve(2);
+        let subdivisionCurve = new SubdivisionCurve();
+        let blendingSpline = new BlendingSpline();
+        let specialEffects = new SpecialEffects();
+
+        // Draw functions
+        function drawBSpline() {
+            bsplineCtx.clearRect(0, 0, bsplineCanvas.width, bsplineCanvas.height);
+            bSpline.draw(bsplineCtx);
+        }
+
+        function drawSubdivision() {
+            subdivisionCtx.clearRect(0, 0, subdivisionCanvas.width, subdivisionCanvas.height);
+            subdivisionCurve.draw(subdivisionCtx);
+        }
+
+        function drawBlending() {
+            blendingCtx.clearRect(0, 0, blendingCanvas.width, blendingCanvas.height);
+            blendingSpline.draw(blendingCtx);
+        }
+
+        function drawEffects() {
+            effectsCtx.clearRect(0, 0, effectsCanvas.width, effectsCanvas.height);
+            specialEffects.draw(effectsCtx);
+        }
+
+        // Initial draw
+        drawBSpline();
+        drawSubdivision();
+        drawBlending();
+        drawEffects();
+
+        // Event listeners for B-spline
+        bsplineCanvas.addEventListener('mousedown', (e) => {
+            const rect = bsplineCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (bSpline.startDrag(x, y)) {
+                bsplineCanvas.addEventListener('mousemove', onMouseMove);
+                bsplineCanvas.addEventListener('mouseup', onMouseUp);
+            }
+        });
+
+        function onMouseMove(e) {
+            const rect = bsplineCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (bSpline.drag(x, y)) {
+                drawBSpline();
+            }
+        }
+
+        function onMouseUp() {
+            bsplineCanvas.removeEventListener('mousemove', onMouseMove);
+            bsplineCanvas.removeEventListener('mouseup', onMouseUp);
+            bSpline.endDrag();
+        }
+
+        document.getElementById('degree').addEventListener('input', (e) => {
+            const degree = parseInt(e.target.value);
+            document.getElementById('degreeValue').textContent = degree;
+            document.getElementById('infoDegree').textContent = degree;
+
+            bSpline.degree = degree;
+            bSpline.knotVector = bSpline.generateKnotVector();
+            drawBSpline();
+        });
+
+        document.getElementById('controlPoints').addEventListener('input', (e) => {
+            const points = parseInt(e.target.value);
+            document.getElementById('pointsValue').textContent = points;
+            document.getElementById('infoPoints').textContent = points;
+
+            bSpline.controlPoints = bSpline.generateControlPoints(points);
+            bSpline.knotVector = bSpline.generateKnotVector();
+            drawBSpline();
+        });
+
+        document.getElementById('resetCurve').addEventListener('click', () => {
+            const points = parseInt(document.getElementById('controlPoints').value);
+            bSpline.controlPoints = bSpline.generateControlPoints(points);
+            bSpline.knotVector = bSpline.generateKnotVector();
+            drawBSpline();
+        });
+
+        document.getElementById('animateCurve').addEventListener('click', () => {
+            bSpline.animate();
+        });
+
+        // Event listeners for Subdivision
+        document.getElementById('subdivisionLevel').addEventListener('input', (e) => {
+            const level = parseInt(e.target.value);
+            document.getElementById('levelValue').textContent = level;
+
+            subdivisionCurve.subdivisionLevel = level;
+            subdivisionCurve.subdivide();
+            drawSubdivision();
+        });
+
+        document.getElementById('subdivisionType').addEventListener('change', (e) => {
+            // For this demo, we're only implementing Lane-Riesenfeld
+            drawSubdivision();
+        });
+
+        document.getElementById('resetSubdivision').addEventListener('click', () => {
+            subdivisionCurve = new SubdivisionCurve();
+            drawSubdivision();
+        });
+
+        document.getElementById('toggleClosed').addEventListener('click', () => {
+            subdivisionCurve.closed = !subdivisionCurve.closed;
+            drawSubdivision();
+        });
+
+        // Event listeners for Blending
+        document.getElementById('blendFactor').addEventListener('input', (e) => {
+            const factor = parseFloat(e.target.value);
+            document.getElementById('blendValue').textContent = factor.toFixed(2);
+
+            blendingSpline.blendFactor = factor;
+            drawBlending();
+        });
+
+        document.getElementById('blendType').addEventListener('change', (e) => {
+            blendingSpline.blendType = e.target.value;
+            drawBlending();
+        });
+
+        document.getElementById('resetBlending').addEventListener('click', () => {
+            blendingSpline = new BlendingSpline();
+            drawBlending();
+        });
+
+        document.getElementById('morphBlend').addEventListener('click', () => {
+            let factor = 0;
+            const morph = () => {
+                factor += 0.02;
+                if (factor > 1) factor = 0;
+
+                blendingSpline.blendFactor = factor;
+                document.getElementById('blendFactor').value = factor;
+                document.getElementById('blendValue').textContent = factor.toFixed(2);
+
+                drawBlending();
+
+                if (factor !== 0 || morph.active) {
+                    requestAnimationFrame(morph);
+                }
+            };
+
+            morph.active = true;
+            morph();
+
+            // Stop morphing after 5 seconds
+            setTimeout(() => {
+                morph.active = false;
+            }, 5000);
+        });
+
+        // Event listeners for Effects
+        document.getElementById('effectType').addEventListener('change', (e) => {
+            specialEffects.effectType = e.target.value;
+            drawEffects();
+        });
+
+        document.getElementById('effectIntensity').addEventListener('input', (e) => {
+            const intensity = parseFloat(e.target.value);
+            document.getElementById('intensityValue').textContent = intensity.toFixed(2);
+
+            specialEffects.intensity = intensity;
+            drawEffects();
+        });
+
+        document.getElementById('resetEffects').addEventListener('click', () => {
+            specialEffects.stopAnimation();
+            specialEffects = new SpecialEffects();
+            drawEffects();
+        });
+
+        document.getElementById('applyEffect').addEventListener('click', () => {
+            if (specialEffects.animationId) {
+                specialEffects.stopAnimation();
+            } else {
+                specialEffects.animate();
+            }
+        });
+    </script>
+</body>
+</html>
